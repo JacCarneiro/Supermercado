@@ -19,7 +19,7 @@ export function adicionar() {
     clear(est$);
     if (prod && prod.preco_ref) est$.append(h('div', { class: 'hint' }, `Último preço pago: ${brl(prod.preco_ref)} por ${un}`));
   }
-  function pick(p) { prod = p; nome.value = p.nome; un = p.unidade_padrao || un; sid = sugerido = p.setor_id; drawUn(); drawSetores(); drawSug(); }
+  function pick(p, escreve = true) { prod = p; if (escreve) nome.value = p.nome; un = p.unidade_padrao || un; sid = sugerido = p.setor_id; drawUn(); drawSetores(); drawSug(); }
   function drawSug() {
     clear(sug$);
     const q = norm(nome.value);
@@ -27,12 +27,13 @@ export function adicionar() {
     state.produtos.filter((p) => norm(p.nome).includes(q)).slice(0, 5)
       .forEach((p) => sug$.append(h('button', { class: 'chip', style: { height: '44px' }, onclick: () => pick(p) }, p.nome)));
   }
-  nome.addEventListener('input', () => { prod = state.produtos.find((p) => norm(p.nome) === norm(nome.value)) || null; if (prod) pick(prod); else { sugerido = null; drawSug(); drawSetores(); } });
+  nome.addEventListener('input', () => { prod = state.produtos.find((p) => norm(p.nome) === norm(nome.value)) || null; if (prod) pick(prod, false); else { sugerido = null; drawSug(); drawSetores(); } });
 
   const add = h('button', { class: 'btn btn-primary', style: { width: '100%', minHeight: '56px', borderRadius: '16px', fontSize: '17px' }, onclick: () => {
     if (!nome.value.trim()) { toast('Informe o produto', true); nome.focus(); return; }
     guarded(add, async () => {
-      const adicionado = nome.value.trim();
+      const bruto = nome.value.trim();
+      const adicionado = bruto.charAt(0).toUpperCase() + bruto.slice(1); // primeira letra maiúscula
       await addItem({ nome: adicionado, qtd, unidade: un, setor_id: sid || undefined });
       // continua nesta tela, pronta para o próximo item
       nome.value = ''; prod = null; qtd = 1; sid = sugerido = null; un = 'un';
