@@ -1,10 +1,12 @@
 import { h, icon, brl, hoje } from '../util.js';
 import { state, mercadoAtivo } from '../store.js';
 import { installState, promptInstall } from '../install.js';
+import { getTheme, toggleTheme } from '../theme.js';
 
 export function inicio() {
   const lista = state.atual, dash = state.dash || { meses: [], gasto_mes: 0, media: 0, economia: 0, compras_mes: 0 };
   const m = mercadoAtivo();
+  const escuro = getTheme() === 'dark';
   const itens = lista ? lista.itens : [];
   const setores = new Set(itens.map((i) => i.setor_id)).size;
   const feitos = itens.filter((i) => i.comprado).length;
@@ -12,7 +14,7 @@ export function inicio() {
 
   const inst = installState();
   const installCard = inst.mode === 'none' ? null : h('div', { class: 'card row' },
-    h('div', { style: { width: '40px', height: '40px', borderRadius: '12px', background: 'var(--green-soft)', color: 'var(--green)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' } }, icon('phone', 22)),
+    h('div', { style: { width: '40px', height: '40px', borderRadius: '12px', background: 'var(--green-soft)', color: 'var(--green-text)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' } }, icon('phone', 22)),
     h('div', { class: 'grow' },
       h('div', { style: { fontSize: '14px', fontWeight: 700 } }, 'Instale na tela inicial'),
       h('div', { class: 'sub', style: { fontSize: '12px' } }, inst.mode === 'ios' ? 'Toque em Compartilhar › Adicionar à Tela de Início.' : 'Abra como um app, em tela cheia.')),
@@ -21,6 +23,8 @@ export function inicio() {
   return h('div', { class: 'view has-fab' },
     h('div', { class: 'row' },
       h('div', { class: 'grow' }, h('div', { class: 'sub', style: { fontWeight: 500 } }, hoje()), h('h1', { class: 'title' }, 'Suas compras')),
+      h('button', { class: 'icon-btn', 'aria-label': escuro ? 'Mudar para o modo claro' : 'Mudar para o modo escuro', title: escuro ? 'Modo claro' : 'Modo escuro',
+        onclick: () => { toggleTheme(); window.dispatchEvent(new Event('app:rerender')); } }, icon(escuro ? 'sun' : 'moon', 24)),
       h('a', { class: 'icon-btn', href: '#/config', 'aria-label': 'Conexão' }, icon('gear', 24)),
       ),
 
@@ -41,7 +45,7 @@ export function inicio() {
     h('div', { class: 'card' },
       h('div', { class: 'row', style: { justifyContent: 'space-between' } },
         h('div', { style: { fontSize: '15px', fontWeight: 700 } }, 'Gastos por mês'),
-        h('a', { href: '#/historico', style: { fontSize: '13px', fontWeight: 700, color: 'var(--green)' } }, 'Ver histórico')),
+        h('a', { href: '#/historico', style: { fontSize: '13px', fontWeight: 700, color: 'var(--green-text)' } }, 'Ver histórico')),
       h('div', { class: 'bars' }, dash.meses.map((x, i) =>
         h('div', { class: 'b' },
           h('div', { class: 't' }, x.valor ? String(Math.round(x.valor)) : ''),

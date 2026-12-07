@@ -25,7 +25,7 @@ export function historico() {
       if (!dados.length) corpo.append(h('div', { class: 'empty' }, 'Suas compras finalizadas aparecem aqui.'));
       dados.forEach((c) => corpo.append(h(c.pago === null ? 'a' : 'div', { class: 'card row', href: c.pago === null ? `#/cupom/${c.id}` : null },
         h('div', { class: 'grow' }, h('div', { style: { fontSize: '16px', fontWeight: 800 } }, c.supermercado), h('div', { class: 'sub', style: { fontSize: '13px' } }, `${fmtData(c.data)} · ${c.itens} itens`)),
-        c.pago === null ? h('span', { style: { fontWeight: 800, color: 'var(--green)', fontSize: '14px' } }, 'Importar cupom')
+        c.pago === null ? h('span', { style: { fontWeight: 800, color: 'var(--green-text)', fontSize: '14px' } }, 'Importar cupom')
           : h('div', { style: { textAlign: 'right' } }, h('div', { style: { fontSize: '17px', fontWeight: 800 } }, brl(c.pago)),
             c.delta_pct === null ? null : h('div', { class: c.delta_pct > 0 ? 'up' : 'down', style: { fontSize: '12px', fontWeight: 800 } }, `${c.delta_pct > 0 ? '↑' : '↓'} ${pct(c.delta_pct)} vs. estimado`)))));
     } else {
@@ -47,5 +47,5 @@ export const limparCacheHistorico = () => { cache = { compras: null, precos: nul
 function spark(v, sobe) {
   const min = Math.min(...v), max = Math.max(...v), span = max - min || 1, step = v.length > 1 ? 76 / (v.length - 1) : 0;
   const pts = v.map((x, i) => `${(4 + i * step).toFixed(1)},${(32 - ((x - min) / span) * 28).toFixed(1)}`).join(' ');
-  return h('span', { html: `<svg width="84" height="36" viewBox="0 0 84 36" role="img" aria-label="Tendência de preço"><polyline points="${pts}" fill="none" stroke="${sobe ? '#b45309' : '#15803d'}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>` });
+  return h('span', { html: `<svg width="84" height="36" viewBox="0 0 84 36" role="img" aria-label="Tendência de preço"><polyline points="${pts}" fill="none" style="stroke:${sobe ? 'var(--amber)' : 'var(--green-text)'}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>` });
 }

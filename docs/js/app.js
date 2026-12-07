@@ -10,6 +10,7 @@ import { mercados } from './views/mercados.js';
 import { cupom } from './views/cupom.js';
 import { historico, limparCacheHistorico } from './views/historico.js';
 import { config } from './views/config.js';
+import { applyTheme } from './theme.js';
 
 const app = document.getElementById('app');
 const NAV = [['inicio', 'Início', 'home'], ['lista', 'Lista', 'list'], ['mercados', 'Mercados', 'store'], ['historico', 'Histórico', 'history']];
@@ -58,6 +59,7 @@ onOutbox(() => { if (rota().nome === 'lista' && !app.querySelector('.overlay')) 
 window.addEventListener('online', () => { flush().then(() => load()); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && isConfigured()) load(); });
 
+applyTheme();
 restoreCache();
 render();
 if (isConfigured()) load();

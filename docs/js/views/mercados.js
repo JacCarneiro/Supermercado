@@ -18,7 +18,7 @@ export function mercados() {
   return h('div', { class: 'view' },
     h('div', { class: 'row' }, h('div', { class: 'grow' }, h('h1', { class: 'title' }, 'Supermercados'), h('div', { class: 'sub' }, 'Cada mercado tem a sua própria ordem de setores.'))),
     cards,
-    h('button', { class: 'btn', style: { minHeight: '56px', border: '2px dashed var(--green)', background: 'transparent', color: 'var(--green)', borderRadius: '16px' }, onclick: novo }, icon('plus', 22, 2.5), 'Novo supermercado'));
+    h('button', { class: 'btn', style: { minHeight: '56px', border: '2px dashed var(--green)', background: 'transparent', color: 'var(--green-text)', borderRadius: '16px' }, onclick: novo }, icon('plus', 22, 2.5), 'Novo supermercado'));
 }
 
 function novo() {
