@@ -18,11 +18,11 @@ export function inicio() {
       h('div', { class: 'sub', style: { fontSize: '12px' } }, inst.mode === 'ios' ? 'Toque em Compartilhar › Adicionar à Tela de Início.' : 'Abra como um app, em tela cheia.')),
     inst.mode === 'prompt' ? h('button', { class: 'btn btn-primary', style: { minHeight: '44px', borderRadius: '12px', fontSize: '14px' }, onclick: promptInstall }, 'Instalar') : null);
 
-  return h('div', { class: 'view' },
+  return h('div', { class: 'view has-fab' },
     h('div', { class: 'row' },
       h('div', { class: 'grow' }, h('div', { class: 'sub', style: { fontWeight: 500 } }, hoje()), h('h1', { class: 'title' }, 'Suas compras')),
       h('a', { class: 'icon-btn', href: '#/config', 'aria-label': 'Conexão' }, icon('gear', 24)),
-      h('a', { class: 'icon-btn solid', href: '#/adicionar', 'aria-label': 'Adicionar item' }, icon('plus', 24, 2.5))),
+      ),
 
     h('div', { class: 'hero' },
       h('div', null,
@@ -49,6 +49,7 @@ export function inicio() {
           h('div', { class: 't' }, x.valor ? String(Math.round(x.valor)) : ''),
           h('div', { class: 'bar', style: { height: Math.round((x.valor / max) * 70) + 'px', background: i === dash.meses.length - 1 ? 'var(--green)' : 'var(--green-mid)' } }),
           h('div', { class: 't' }, x.mes))))),
-    installCard);
+    installCard,
+    h('a', { class: 'fab', href: '#/adicionar' }, icon('plus', 24, 2.5), 'Adicionar item'));
 }
 const tile = (k, v, soft) => h('div', { class: 'card tile' + (soft ? ' soft' : '') }, h('div', { class: 'k' }, k), h('div', { class: 'v' }, v));
