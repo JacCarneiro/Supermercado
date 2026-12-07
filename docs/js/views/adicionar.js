@@ -29,17 +29,18 @@ export function adicionar() {
   }
   nome.addEventListener('input', () => { prod = state.produtos.find((p) => norm(p.nome) === norm(nome.value)) || null; if (prod) pick(prod); else { sugerido = null; drawSug(); drawSetores(); } });
 
-  const go = async (btn, voltar) => {
+  const add = h('button', { class: 'btn btn-primary', style: { width: '100%', minHeight: '56px', borderRadius: '16px', fontSize: '17px' }, onclick: () => {
     if (!nome.value.trim()) { toast('Informe o produto', true); nome.focus(); return; }
-    await guarded(btn, async () => {
-      await addItem({ nome: nome.value, qtd, unidade: un, setor_id: sid || undefined });
-      toast(`${nome.value.trim()} adicionado`);
-      if (voltar) location.hash = '#/lista';
-      else { nome.value = ''; prod = null; qtd = 1; sid = sugerido = null; drawQtd(); drawSug(); drawSetores(); nome.focus(); }
+    guarded(add, async () => {
+      const adicionado = nome.value.trim();
+      await addItem({ nome: adicionado, qtd, unidade: un, setor_id: sid || undefined });
+      // continua nesta tela, pronta para o próximo item
+      nome.value = ''; prod = null; qtd = 1; sid = sugerido = null; un = 'un';
+      drawQtd(); drawUn(); drawSug(); drawSetores();
+      toast(`✓ ${adicionado} adicionado à lista`);
+      nome.focus();
     });
-  };
-  const b1 = h('button', { class: 'btn btn-primary', style: { flex: 1.4 }, onclick: () => go(b1, true) }, 'Adicionar à lista');
-  const b2 = h('button', { class: 'btn btn-outline', style: { flex: 1 }, onclick: () => go(b2, false) }, 'Adicionar outro');
+  } }, 'Adicionar item');
   drawQtd(); drawUn(); drawSetores();
 
   return h('div', { style: { display: 'flex', flexDirection: 'column', height: '100%' } },
@@ -52,5 +53,5 @@ export function adicionar() {
           h('button', { class: 'plus', 'aria-label': 'Aumentar', onclick: () => { qtd = +(qtd + step()).toFixed(3); drawQtd(); } }, '+'))),
       h('div', null, h('div', { class: 'label' }, 'Unidade'), un$),
       h('div', null, h('div', { class: 'label' }, 'Setor'), s$, hint$, est$)),
-    h('div', { class: 'footbar row' }, b2, b1));
+    h('div', { class: 'footbar' }, add));
 }

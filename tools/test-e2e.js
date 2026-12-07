@@ -3,6 +3,7 @@ const assert = require('assert');
 const { chromium } = require('playwright');
 const { start } = require('./dev-server');
 
+const location_ok = (u) => u.endsWith('#/adicionar');
 (async () => {
   const srv = await start(8099);
   const b = await chromium.launch();
@@ -21,15 +22,19 @@ const { start } = require('./dev-server');
 
   // adicionar itens
   for (const [nome, q] of [['Leite integral', 2], ['Banana', 1], ['Tapioca', 1]]) {
+    await p.goto('http://localhost:8099/#/lista'); await p.waitForSelector('text=Lista de compras');
     await p.goto('http://localhost:8099/#/adicionar');
     await p.fill('#nome', nome);
     if (nome === 'Banana') await p.click('button.chip:has-text("Banana prata")');
     if (nome === 'Tapioca') await p.click('button.chip:has-text("Mercearia/Cereais")');
     for (let i = 1; i < q; i++) await p.click('button[aria-label="Aumentar"]');
     if (nome === 'Leite integral') await shot('2-adicionar');
-    await p.click('text=Adicionar à lista');
-    await p.waitForSelector('text=Lista de compras');
+    await p.click('button:has-text("Adicionar item")');
+    await p.waitForSelector('text=adicionado à lista');
+    assert.strictEqual(await p.inputValue('#nome'), '', 'formulário limpo e na mesma tela');
+    assert(location_ok(p.url()), 'continua em #/adicionar');
   }
+  await p.goto('http://localhost:8099/#/lista'); await p.waitForSelector('.item');
   await shot('3-lista');
   assert((await p.locator('.item').count()) === 3, 'três itens na lista');
 
