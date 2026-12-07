@@ -6,6 +6,7 @@ import { onInstallChange } from './install.js';
 import { inicio } from './views/inicio.js';
 import { lista } from './views/lista.js';
 import { adicionar } from './views/adicionar.js';
+import { produtos } from './views/produtos.js';
 import { mercados } from './views/mercados.js';
 import { cupom } from './views/cupom.js';
 import { historico, limparCacheHistorico } from './views/historico.js';
@@ -13,8 +14,8 @@ import { config } from './views/config.js';
 import { applyTheme } from './theme.js';
 
 const app = document.getElementById('app');
-const NAV = [['inicio', 'Início', 'home'], ['lista', 'Lista', 'list'], ['mercados', 'Mercados', 'store'], ['historico', 'Histórico', 'history']];
-const ROTAS = { inicio, lista, adicionar, mercados, historico };
+const NAV = [['inicio', 'Início', 'home'], ['lista', 'Lista', 'list'], ['produtos', 'Produtos', 'grid'], ['mercados', 'Mercados', 'store'], ['historico', 'Histórico', 'history']];
+const ROTAS = { inicio, lista, adicionar, produtos, mercados, historico };
 const SEM_NAV = ['cupom', 'config'];
 let atual = '';
 
@@ -50,7 +51,7 @@ function render() {
 }
 
 // Telas com formulário/overlay não podem ser redesenhadas por mudanças de estado.
-const ESTATICAS = ['adicionar', 'cupom', 'config'];
+const ESTATICAS = ['adicionar', 'produtos', 'cupom', 'config']; // essas telas se atualizam sozinhas (mantêm busca e rolagem)
 subscribe(() => { if (!ESTATICAS.includes(rota().nome) && !app.querySelector('.overlay, .scan')) render(); });
 window.addEventListener('app:rerender', () => { if (!ESTATICAS.includes(rota().nome)) render(); });
 window.addEventListener('hashchange', () => { if (rota().nome === 'historico') limparCacheHistorico(); render(); window.scrollTo(0, 0); });

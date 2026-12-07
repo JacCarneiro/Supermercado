@@ -1,6 +1,6 @@
 :root{
   color-scheme:light;
-  --bg:#f3f8f4; --surface:#fff; --line:#dce8de; --line2:var(--line2); --soft-line:#c5e4cb; --box-line:var(--box-line); --page:#dfe9e1;
+  --bg:#f3f8f4; --surface:#fff; --line:#dce8de; --line2:#c5d6c9; --soft-line:#c5e4cb; --box-line:#8fa597; --page:#dfe9e1;
   --ink:#12261a; --muted:#506656; --green-text:#15803d; --danger:#b91c1c;
   --green:#15803d; --green-dark:#14532d; --green-soft:#e3f3e6; --green-mid:#a7d7b2;
   --amber:#b45309; --amber-soft:#fef3c7; --amber-ink:#78350f;
@@ -125,3 +125,12 @@ select.input{height:48px;font-size:15px;padding:0 10px}
 .scan .bar{padding:16px;display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:700}
 .sheet>*{flex:none}
 .hero .btn{white-space:nowrap;font-size:15px;padding:0 12px}
+.pick-row{min-height:60px}
+.pick-row[aria-pressed=true] .nm{text-decoration:none;color:var(--ink)}
+.pick-row .un{flex:none;font-size:14px;font-weight:700;color:var(--muted)}
+.qty-strip{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:-2px 4px 4px;font-size:13px;font-weight:700;color:var(--muted)}
+.qty-strip button{width:44px;height:44px;border-radius:12px;border:2px solid var(--green-text);background:var(--surface);color:var(--green-text);font-size:24px;font-weight:700;cursor:pointer}
+.qty-strip button.plus{background:var(--green);border-color:var(--green);color:#fff}
+.qty-strip .v{min-width:84px;text-align:center;font-size:17px;font-weight:800;color:var(--ink)}
+.sec-title.btn-like{width:100%;background:transparent;border:0;cursor:pointer;text-align:left;font-family:inherit}
+.view>*{flex-shrink:0}
