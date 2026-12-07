@@ -32,9 +32,7 @@ export function inicio() {
           `${itens.length} ${itens.length === 1 ? 'item' : 'itens'} · ${setores} ${setores === 1 ? 'setor' : 'setores'}` +
           (lista && lista.lista.total_estimado ? ` · Estimado ${brl(lista.lista.total_estimado)}` : '') +
           (feitos ? ` · ${feitos} no carrinho` : ''))),
-      h('div', { class: 'row' },
-        h('a', { class: 'btn btn-white', style: { flex: 1.4 }, href: itens.length ? '#/compras' : '#/adicionar' }, itens.length ? 'Iniciar compras' : 'Adicionar itens', icon('arrow', 20, 2.5)),
-        h('a', { class: 'btn btn-line', style: { flex: 1 }, href: '#/lista' }, 'Ver lista'))),
+      h('a', { class: 'btn btn-white', href: itens.length ? '#/lista' : '#/adicionar' }, itens.length ? 'Abrir lista de compras' : 'Adicionar itens', icon('arrow', 20, 2.5))),
 
     h('div', { class: 'tile-grid' },
       tile('Gasto no mês', brl(dash.gasto_mes)), tile('Média por compra', brl(dash.media)),

@@ -7,15 +7,14 @@ import { inicio } from './views/inicio.js';
 import { lista } from './views/lista.js';
 import { adicionar } from './views/adicionar.js';
 import { mercados } from './views/mercados.js';
-import { compras } from './views/compras.js';
 import { cupom } from './views/cupom.js';
 import { historico, limparCacheHistorico } from './views/historico.js';
 import { config } from './views/config.js';
 
 const app = document.getElementById('app');
 const NAV = [['inicio', 'Início', 'home'], ['lista', 'Lista', 'list'], ['mercados', 'Mercados', 'store'], ['historico', 'Histórico', 'history']];
-const ROTAS = { inicio, lista, adicionar, mercados, compras, historico };
-const SEM_NAV = ['adicionar', 'compras', 'cupom', 'config'];
+const ROTAS = { inicio, lista, adicionar, mercados, historico };
+const SEM_NAV = ['adicionar', 'cupom', 'config'];
 let atual = '';
 
 function rota() {
@@ -53,7 +52,7 @@ subscribe(() => { if (!ESTATICAS.includes(rota().nome) && !app.querySelector('.o
 window.addEventListener('app:rerender', () => { if (!ESTATICAS.includes(rota().nome)) render(); });
 window.addEventListener('hashchange', () => { if (rota().nome === 'historico') limparCacheHistorico(); render(); window.scrollTo(0, 0); });
 onInstallChange(() => { if (rota().nome === 'inicio') render(); });
-onOutbox(() => { if (rota().nome === 'compras' && !app.querySelector('.overlay')) render(); });
+onOutbox(() => { if (rota().nome === 'lista' && !app.querySelector('.overlay')) render(); });
 window.addEventListener('online', () => { flush().then(() => load()); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && isConfigured()) load(); });
 

@@ -34,18 +34,15 @@ const location_ok = (u) => u.endsWith('#/adicionar');
     assert.strictEqual(await p.inputValue('#nome'), '', 'formulário limpo e na mesma tela');
     assert(location_ok(p.url()), 'continua em #/adicionar');
   }
-  await p.goto('http://localhost:8099/#/lista'); await p.waitForSelector('.item');
+  await p.goto('http://localhost:8099/#/lista'); await p.waitForSelector('.check-row');
   await shot('3-lista');
-  assert((await p.locator('.item').count()) === 3, 'três itens na lista');
+  assert((await p.locator('.check-row').count()) === 3, 'três itens na lista');
 
-  // compras: marcar
-  await p.goto('http://localhost:8099/#/compras');
-  await p.waitForSelector('.check-row');
-  await p.locator('.check-row').first().click();
-  await p.locator('.check-row').nth(1).click();
-  await p.locator('.check-row').nth(2).click();
-  await shot('4-compras');
+  // marcar na própria lista
+  await p.goto('http://localhost:8099/#/lista'); await p.waitForSelector('.check-row');
+  await p.locator('.check-row').nth(0).click(); await p.locator('.check-row').nth(1).click(); await p.locator('.check-row').nth(2).click();
   assert((await p.locator('.check-row[aria-pressed=true]').count()) === 3);
+  await shot('4-lista-marcada');
 
   // finalizar -> cupom por texto
   p.once('dialog', (d) => d.accept());

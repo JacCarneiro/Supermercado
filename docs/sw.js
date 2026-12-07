@@ -1,12 +1,12 @@
 /* Service worker: guarda o "casco" do app para abrir offline e instalar.
    Dados (Apps Script) nunca são cacheados aqui — o app usa localStorage + fila offline.
    Ao publicar mudanças, aumente VERSION para os aparelhos atualizarem. */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = `compras-${VERSION}`;
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/api.js', 'js/config.js', 'js/install.js', 'js/store.js', 'js/ui.js', 'js/util.js',
-  'js/views/adicionar.js', 'js/views/compras.js', 'js/views/config.js', 'js/views/cupom.js',
+  'js/views/adicionar.js', 'js/views/config.js', 'js/views/cupom.js',
   'js/views/historico.js', 'js/views/inicio.js', 'js/views/lista.js', 'js/views/mercados.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'
 ];
