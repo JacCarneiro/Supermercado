@@ -1,0 +1,66 @@
+import { h, icon, clear } from './util.js';
+import { isConfigured } from './config.js';
+import { state, subscribe, restoreCache, load } from './store.js';
+import { flush, onOutbox } from './api.js';
+import { onInstallChange } from './install.js';
+import { inicio } from './views/inicio.js';
+import { lista } from './views/lista.js';
+import { adicionar } from './views/adicionar.js';
+import { mercados } from './views/mercados.js';
+import { compras } from './views/compras.js';
+import { cupom } from './views/cupom.js';
+import { historico, limparCacheHistorico } from './views/historico.js';
+import { config } from './views/config.js';
+
+const app = document.getElementById('app');
+const NAV = [['inicio', 'Início', 'home'], ['lista', 'Lista', 'list'], ['mercados', 'Mercados', 'store'], ['historico', 'Histórico', 'history']];
+const ROTAS = { inicio, lista, adicionar, mercados, compras, historico };
+const SEM_NAV = ['adicionar', 'compras', 'cupom', 'config'];
+let atual = '';
+
+function rota() {
+  const [, nome = 'inicio', arg] = location.hash.split('/');
+  return { nome, arg };
+}
+
+function render() {
+  const { nome, arg } = rota();
+  if (!isConfigured()) { clear(app).append(config(true)); return; }
+  if (nome === 'config') { clear(app).append(config(false)); return; }
+  if (!state.ready) {
+    clear(app).append(h('div', { class: 'view' }, state.error
+      ? [h('div', { class: 'empty' }, state.error), h('button', { class: 'btn btn-primary', onclick: () => load() }, 'Tentar de novo'), h('a', { class: 'btn btn-ghost', href: '#/config' }, 'Rever conexão')]
+      : h('div', { class: 'spin', role: 'status', 'aria-label': 'Carregando' })));
+    return;
+  }
+  const scroll = app.querySelector('.view');
+  const y = scroll && atual === location.hash ? scroll.scrollTop : 0;
+  let view;
+  try { view = nome === 'cupom' ? cupom(arg) : (ROTAS[nome] || inicio)(); }
+  catch (e) { view = h('div', { class: 'view' }, h('div', { class: 'empty' }, 'Erro ao montar a tela: ' + e.message)); }
+  clear(app).append(view);
+  if (!SEM_NAV.includes(nome)) {
+    app.append(h('nav', { class: 'nav', 'aria-label': 'Navegação principal' }, NAV.map(([k, t, ic]) =>
+      h('a', { href: `#/${k}`, 'aria-current': (nome === k || (!ROTAS[nome] && k === 'inicio')) ? 'page' : null }, icon(ic, 24), t))));
+  }
+  const nv = app.querySelector('.view'); if (nv && y) nv.scrollTop = y;
+  atual = location.hash;
+}
+
+// Telas com formulário/overlay não podem ser redesenhadas por mudanças de estado.
+const ESTATICAS = ['adicionar', 'cupom', 'config'];
+subscribe(() => { if (!ESTATICAS.includes(rota().nome) && !app.querySelector('.overlay, .scan')) render(); });
+window.addEventListener('app:rerender', () => { if (!ESTATICAS.includes(rota().nome)) render(); });
+window.addEventListener('hashchange', () => { if (rota().nome === 'historico') limparCacheHistorico(); render(); window.scrollTo(0, 0); });
+onInstallChange(() => { if (rota().nome === 'inicio') render(); });
+onOutbox(() => { if (rota().nome === 'compras' && !app.querySelector('.overlay')) render(); });
+window.addEventListener('online', () => { flush().then(() => load()); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && isConfigured()) load(); });
+
+restoreCache();
+render();
+if (isConfigured()) load();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
