@@ -14,7 +14,7 @@ import { config } from './views/config.js';
 const app = document.getElementById('app');
 const NAV = [['inicio', 'Início', 'home'], ['lista', 'Lista', 'list'], ['mercados', 'Mercados', 'store'], ['historico', 'Histórico', 'history']];
 const ROTAS = { inicio, lista, adicionar, mercados, historico };
-const SEM_NAV = ['adicionar', 'cupom', 'config'];
+const SEM_NAV = ['cupom', 'config'];
 let atual = '';
 
 function rota() {
@@ -37,10 +37,12 @@ function render() {
   let view;
   try { view = nome === 'cupom' ? cupom(arg) : (ROTAS[nome] || inicio)(); }
   catch (e) { view = h('div', { class: 'view' }, h('div', { class: 'empty' }, 'Erro ao montar a tela: ' + e.message)); }
+  // a tela ocupa o espaço restante e a barra de abas fica sempre visível embaixo (inclusive no Safari/iOS)
+  view.style.flex = '1 1 0'; view.style.minHeight = '0';
   clear(app).append(view);
   if (!SEM_NAV.includes(nome)) {
     app.append(h('nav', { class: 'nav', 'aria-label': 'Navegação principal' }, NAV.map(([k, t, ic]) =>
-      h('a', { href: `#/${k}`, 'aria-current': (nome === k || (!ROTAS[nome] && k === 'inicio')) ? 'page' : null }, icon(ic, 24), t))));
+      h('a', { href: `#/${k}`, 'aria-current': (nome === k || (nome === 'adicionar' && k === 'lista') || (!ROTAS[nome] && k === 'inicio')) ? 'page' : null }, icon(ic, 24), t))));
   }
   const nv = app.querySelector('.view'); if (nv && y) nv.scrollTop = y;
   atual = location.hash;
