@@ -66,6 +66,13 @@ onOutbox(() => { if (rota().nome === 'lista' && !app.querySelector('.overlay')) 
 window.addEventListener('online', () => { flush().then(() => load()); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && isConfigured()) load(); });
 
+// Altura real da área visível (alguns navegadores/PWAs erram o 100dvh logo após recarregar e escondem a barra de abas).
+function ajustaAltura() { app.style.height = (window.visualViewport ? window.visualViewport.height : window.innerHeight) + 'px'; }
+ajustaAltura();
+['resize', 'orientationchange', 'pageshow', 'focus'].forEach((ev) => window.addEventListener(ev, ajustaAltura));
+if (window.visualViewport) window.visualViewport.addEventListener('resize', ajustaAltura);
+setTimeout(ajustaAltura, 300); setTimeout(ajustaAltura, 1200);
+
 applyTheme();
 restoreCache();
 render();
