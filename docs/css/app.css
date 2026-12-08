@@ -145,3 +145,5 @@ select.input{height:48px;font-size:15px;padding:0 10px}
 .cat-row .nm{font-weight:700}
 .cat-row .icon-btn{width:40px;height:44px}
 .cat-row .icon-btn:disabled{opacity:.3}
+.btn.busy{opacity:.85;pointer-events:none}
+.btn.busy::before{content:"";width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;flex:none}
