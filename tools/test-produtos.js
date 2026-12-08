@@ -12,7 +12,8 @@ const espera = async (cond, ms = 8000) => { const t = Date.now(); while (Date.no
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   const U = 'http://localhost:8098/';
-  p.on('dialog', (d) => d.accept());
+  // os diálogos de confirmação são do app: confirma automaticamente quando aparecem
+  const auto = setInterval(() => p.evaluate(() => { const b = document.querySelector('.dialog .row button:last-child'); if (b) b.click(); }).catch(() => {}), 80);
   await p.goto(U);
   await p.fill('#u', U + 'api'); await p.fill('#t', 'DEV'); await p.click('text=Salvar e conectar');
   await p.waitForSelector('text=Suas compras');
@@ -111,5 +112,5 @@ const espera = async (cond, ms = 8000) => { const t = Date.now(); while (Date.no
   assert(!gas.call('bootstrap').data.setores.some((x) => x.nome === 'Animais'), 'categoria excluída');
   assert.deepStrictEqual(errs, []);
   await b.close(); srv.close();
-  console.log('produtos OK');
+  clearInterval(auto); console.log('produtos OK');
 })().catch((e) => { console.error(e); process.exit(1); });

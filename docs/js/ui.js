@@ -17,6 +17,21 @@ export function sheet(build) {
   return close;
 }
 
+/** Caixa de confirmação no tema do app (substitui o confirm() do navegador). Devolve Promise<boolean>. */
+export function confirmar(mensagem, { titulo = 'Tem certeza?', ok = 'Confirmar', perigo = false, cancelar = 'Cancelar' } = {}) {
+  return new Promise((resolve) => {
+    const fim = (v) => { ov.remove(); document.removeEventListener('keydown', tecla); resolve(v); };
+    const tecla = (e) => { if (e.key === 'Escape') fim(false); };
+    const btnOk = h('button', { class: 'btn ' + (perigo ? 'btn-danger-solid' : 'btn-primary'), style: { flex: 1.3 }, onclick: () => fim(true) }, ok);
+    const ov = h('div', { class: 'overlay confirm', onclick: (e) => { if (e.target === ov) fim(false); } },
+      h('div', { class: 'dialog', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': titulo },
+        h('h2', null, titulo), h('p', null, mensagem),
+        h('div', { class: 'row' }, h('button', { class: 'btn btn-outline', style: { flex: 1 }, onclick: () => fim(false) }, cancelar), btnOk)));
+    document.addEventListener('keydown', tecla);
+    host().append(ov); btnOk.focus();
+  });
+}
+
 export function backBar(title, href, sub) {
   return h('div', { class: 'topbar' },
     h('a', { class: 'icon-btn', href, 'aria-label': 'Voltar' }, icon('back', 26, 2.5)),

@@ -1,7 +1,7 @@
 import { h, icon, brl, fmtQtd, norm, clear } from '../util.js';
 import { state, setorNome, mercadoAtivo, toggleItem, updateItem, removeItem, finalizar } from '../store.js';
 import { pending } from '../api.js';
-import { sheet, toast, guarded } from '../ui.js';
+import { sheet, toast, guarded, confirmar } from '../ui.js';
 
 const UNITS = ['un', 'kg', 'g', 'L', 'pct', 'cx'];
 
@@ -51,13 +51,12 @@ export function lista() {
     });
   }
 
-  const fin = h('button', { class: 'btn btn-primary', style: { flex: 1, whiteSpace: 'nowrap', padding: '0 10px', fontSize: '15px' }, onclick: () => guarded(fin, async () => {
+  const fin = h('button', { class: 'btn btn-primary', style: { flex: 1, whiteSpace: 'nowrap', padding: '0 10px', fontSize: '15px' }, onclick: async () => {
     if (!itens.length) { toast('A lista está vazia', true); return; }
     const falta = itens.length - feitos;
-    if (falta && !confirm(`Faltam ${falta} ${falta === 1 ? 'item' : 'itens'}. Eles passam para a próxima lista. Finalizar a compra?`)) return;
-    const id = await finalizar();
-    location.hash = `#/cupom/${id}`;
-  }) }, 'Finalizar compra');
+    if (falta && !await confirmar(`Faltam ${falta} ${falta === 1 ? 'item' : 'itens'}. Eles passam para a próxima lista.`, { titulo: 'Finalizar a compra?', ok: 'Finalizar' })) return;
+    guarded(fin, async () => { const id = await finalizar(); location.hash = `#/cupom/${id}`; });
+  } }, 'Finalizar compra');
 
   draw();
   const sync = pending();

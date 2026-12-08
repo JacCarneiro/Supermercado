@@ -2,7 +2,7 @@ import { h, icon, clear } from '../util.js';
 import { getConfig, saveConfig, clearConfig } from '../config.js';
 import { call } from '../api.js';
 import { load, state, addSetor, renameSetor, moveSetor, removeSetor } from '../store.js';
-import { backBar, toast, guarded, sheet } from '../ui.js';
+import { backBar, toast, guarded, sheet, confirmar } from '../ui.js';
 
 export function config(primeiraVez) {
   const c = getConfig();
@@ -23,7 +23,7 @@ export function config(primeiraVez) {
         '2) Implante como Web App e copie a URL terminada em ', h('b', null, '/exec'), '.', h('br'), '3) Cole os dois abaixo. Ficam salvos só neste aparelho.'),
       h('div', { class: 'field' }, h('label', { for: 'u' }, 'URL do Web App'), url),
       h('div', { class: 'field' }, h('label', { for: 't' }, 'Token'), tok), ok,
-      primeiraVez ? null : h('button', { class: 'btn btn-danger', onclick: () => { if (confirm('Desconectar este aparelho?')) { clearConfig(); location.hash = '#/config'; location.reload(); } } }, 'Desconectar')));
+      primeiraVez ? null : h('button', { class: 'btn btn-danger', onclick: async () => { if (await confirmar('Você vai precisar colar a URL e o token de novo.', { titulo: 'Desconectar este aparelho?', ok: 'Desconectar', perigo: true })) { clearConfig(); location.hash = '#/config'; location.reload(); } } }, 'Desconectar')));
 }
 
 // ---- Cadastro de categorias (os setores do mercado) ----
@@ -47,11 +47,11 @@ function categorias() {
       close(); draw(); toast(setor ? '✓ Categoria atualizada' : '✓ Categoria criada');
     }) }, setor ? 'Salvar' : 'Criar');
     const protegida = setor && setor.nome === 'Outros';
-    const del = setor && !protegida ? h('button', { class: 'btn btn-danger', style: { flex: 1 }, onclick: () => guarded(del, async () => {
+    const del = setor && !protegida ? h('button', { class: 'btn btn-danger', style: { flex: 1 }, onclick: async () => {
       const n = state.produtos.filter((p) => p.setor_id === setor.id).length;
-      if (!confirm(`Excluir “${setor.nome}”?${n ? ` Os ${n} produto(s) dela vão para “Outros”.` : ''}`)) return;
-      await removeSetor(setor.id); close(); draw(); toast('Categoria excluída');
-    }) }, 'Excluir') : h('button', { class: 'btn btn-outline', style: { flex: 1 }, onclick: close }, 'Cancelar');
+      if (!await confirmar(n ? `Os ${n} produto(s) dela vão para “Outros”.` : 'Essa categoria está vazia.', { titulo: `Excluir “${setor.nome}”?`, ok: 'Excluir', perigo: true })) return;
+      guarded(del, async () => { await removeSetor(setor.id); close(); draw(); toast('Categoria excluída'); });
+    } }, 'Excluir') : h('button', { class: 'btn btn-outline', style: { flex: 1 }, onclick: close }, 'Cancelar');
     return [h('h2', null, setor ? 'Editar categoria' : 'Nova categoria'),
       h('div', { class: 'field' }, h('label', { for: 'nc' }, 'Nome'), nome),
       protegida ? h('div', { class: 'sub' }, 'A categoria “Outros” recebe os produtos sem categoria e não pode ser excluída.') : null,

@@ -45,8 +45,8 @@ const location_ok = (u) => u.endsWith('#/adicionar');
   await shot('4-lista-marcada');
 
   // finalizar -> cupom por texto
-  p.once('dialog', (d) => d.accept());
   await p.click('text=Finalizar compra');
+  if (await p.locator('.dialog').count() || await p.waitForSelector('.dialog', { timeout: 1500 }).catch(() => null)) await p.click('.dialog .btn-primary');
   await p.waitForSelector('text=Traga os preços pelo cupom');
   await shot('5-cupom');
   await p.click('text=Colar link ou texto da nota');

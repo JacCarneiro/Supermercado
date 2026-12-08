@@ -1,6 +1,6 @@
 import { h, icon, clear } from '../util.js';
 import { state, setorNome, ativarMercado, addMercado, setRota, renameMercado, removeMercado } from '../store.js';
-import { sheet, toast, guarded } from '../ui.js';
+import { sheet, toast, guarded, confirmar } from '../ui.js';
 
 export function mercados() {
   const cards = state.mercados.map((m) => {
@@ -52,8 +52,9 @@ function editar(m) {
     const save = h('button', { class: 'btn btn-primary', style: { flex: 1.4 }, onclick: () => guarded(save, async () => {
       if (nome.value.trim() && nome.value.trim() !== m.nome) await renameMercado(m.id, nome.value);
       await setRota(m.id, ordem); close(); toast('Ordem salva'); }) }, 'Salvar ordem');
-    const del = h('button', { class: 'btn btn-danger', style: { flex: 1 }, onclick: () => guarded(del, async () => {
-      if (!confirm(`Excluir ${m.nome}?`)) return; await removeMercado(m.id); close(); }) }, 'Excluir');
+    const del = h('button', { class: 'btn btn-danger', style: { flex: 1 }, onclick: async () => {
+      if (!await confirmar('A ordem dos setores deste mercado também será apagada.', { titulo: `Excluir ${m.nome}?`, ok: 'Excluir', perigo: true })) return;
+      guarded(del, async () => { await removeMercado(m.id); close(); }); } }, 'Excluir');
     return [h('h2', null, 'Ordem dos setores'), h('div', { class: 'sub', style: { marginTop: '-8px' } }, 'Monte a sequência do jeito que você caminha neste mercado.'),
       nome, lista, h('div', { class: 'row' }, state.mercados.length > 1 ? del : null, save)];
   });

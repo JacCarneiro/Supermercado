@@ -1,6 +1,6 @@
 import { h, icon, norm, clear, fmtQtd } from '../util.js';
 import { state, subscribe, setorNome, itemDoProduto, toggleProduto, mudarQtd, addProduto, updateProduto, removeProduto } from '../store.js';
-import { sheet, toast, guarded } from '../ui.js';
+import { sheet, toast, guarded, confirmar } from '../ui.js';
 
 const fechados = new Set();
 const UNIDADES = ['un', 'kg', 'g', 'L', 'pct', 'cx'];
@@ -44,10 +44,10 @@ function formProduto(produto, nomeInicial, aoSalvar) {
       }
       aoSalvar();
     }) }, editando ? 'Salvar' : 'Cadastrar');
-    const del = editando ? h('button', { class: 'btn btn-danger', style: { flex: 1 }, onclick: () => guarded(del, async () => {
-      if (!confirm(`Excluir “${produto.nome}”? Ele sai do catálogo e da lista de compras atual. O histórico de preços é mantido.`)) return;
-      await removeProduto(produto.id); close(); toast('Produto excluído'); aoSalvar();
-    }) }, 'Excluir') : h('button', { class: 'btn btn-outline', style: { flex: 1 }, onclick: close }, 'Cancelar');
+    const del = editando ? h('button', { class: 'btn btn-danger', style: { flex: 1 }, onclick: async () => {
+      if (!await confirmar('Ele sai do catálogo e da lista de compras atual. O histórico de preços é mantido.', { titulo: `Excluir “${produto.nome}”?`, ok: 'Excluir', perigo: true })) return;
+      guarded(del, async () => { await removeProduto(produto.id); close(); toast('Produto excluído'); aoSalvar(); });
+    } }, 'Excluir') : h('button', { class: 'btn btn-outline', style: { flex: 1 }, onclick: close }, 'Cancelar');
     return [h('h2', null, editando ? 'Editar produto' : 'Novo produto'),
       h('div', { class: 'field' }, h('label', { for: 'np' }, 'Nome'), nome),
       h('div', null, h('div', { class: 'label' }, 'Unidade padrão'), un$),
@@ -96,8 +96,8 @@ export function produtos() {
         const it = itemDoProduto(p.id);
         // tudo na mesma linha: [caixa] nome  [− qtd +]  [lápis]
         lista$.append(h('div', { class: 'pick-card' + (it ? ' on' : '') },
-          h('button', { class: 'pick-row', 'aria-pressed': String(!!it), onclick: () => {
-            if (it && it.comprado && !confirm(`${p.nome} já está marcado como comprado. Tirar da lista?`)) return;
+          h('button', { class: 'pick-row', 'aria-pressed': String(!!it), onclick: async () => {
+            if (it && it.comprado && !await confirmar(`${p.nome} já está marcado como comprado.`, { titulo: 'Tirar da lista?', ok: 'Tirar', perigo: true })) return;
             toggleProduto(p); } },
             h('span', { class: 'box' }, it ? icon('check', 22, 3.5) : null),
             h('span', { class: 'nm' }, p.nome),
