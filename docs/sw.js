@@ -1,7 +1,7 @@
 /* Service worker: guarda o "casco" do app para abrir offline e instalar.
    Dados (Apps Script) nunca são cacheados aqui — o app usa localStorage + fila offline.
    Ao publicar mudanças, aumente VERSION para os aparelhos atualizarem. */
-const VERSION = 'v10';
+const VERSION = 'v11';
 const CACHE = `compras-${VERSION}`;
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',

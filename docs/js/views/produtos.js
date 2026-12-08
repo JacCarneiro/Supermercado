@@ -94,18 +94,19 @@ export function produtos() {
       if (!aberto) return;
       arr.forEach((p) => {
         const it = itemDoProduto(p.id);
-        lista$.append(h('div', { class: 'row', style: { gap: '6px' } },
-          h('button', { class: 'check-row pick-row', style: { flex: 1, minWidth: 0 }, 'aria-pressed': String(!!it), onclick: () => {
+        // tudo na mesma linha: [caixa] nome  [− qtd +]  [lápis]
+        lista$.append(h('div', { class: 'pick-card' + (it ? ' on' : '') },
+          h('button', { class: 'pick-row', 'aria-pressed': String(!!it), onclick: () => {
             if (it && it.comprado && !confirm(`${p.nome} já está marcado como comprado. Tirar da lista?`)) return;
             toggleProduto(p); } },
             h('span', { class: 'box' }, it ? icon('check', 22, 3.5) : null),
             h('span', { class: 'nm' }, p.nome),
             it ? null : h('span', { class: 'un' }, p.unidade_padrao || 'un')),
-          h('button', { class: 'icon-btn', style: { flex: 'none', color: 'var(--muted)' }, 'aria-label': `Editar ${p.nome}`, onclick: () => abrirEdicao(p) }, icon('edit', 22))));
-        if (it) lista$.append(h('div', { class: 'qty-strip' }, 'Quantidade',
-          h('button', { 'aria-label': `Diminuir ${p.nome}`, onclick: () => mudarQtd(it, -1) }, '−'),
-          h('span', { class: 'v' }, fmtQtd(it.qtd, it.unidade)),
-          h('button', { class: 'plus', 'aria-label': `Aumentar ${p.nome}`, onclick: () => mudarQtd(it, 1) }, '+')));
+          it ? h('div', { class: 'pick-qty' },
+            h('button', { 'aria-label': `Diminuir ${p.nome}`, onclick: () => mudarQtd(it, -1) }, '−'),
+            h('span', { class: 'v' }, fmtQtd(it.qtd, it.unidade)),
+            h('button', { class: 'plus', 'aria-label': `Aumentar ${p.nome}`, onclick: () => mudarQtd(it, 1) }, '+')) : null,
+          h('button', { class: 'icon-btn pick-edit', 'aria-label': `Editar ${p.nome}`, onclick: () => abrirEdicao(p) }, icon('edit', 22))));
       });
     });
 
