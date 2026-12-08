@@ -32,6 +32,8 @@ function render() {
     clear(app).append(h('div', { class: 'view' }, state.error
       ? [h('div', { class: 'empty' }, state.error), h('button', { class: 'btn btn-primary', onclick: () => load() }, 'Tentar de novo'), h('a', { class: 'btn btn-ghost', href: '#/config' }, 'Rever conexão')]
       : h('div', { class: 'spin', role: 'status', 'aria-label': 'Carregando' })));
+    app.querySelector('.view').style.flex = '1 1 0';
+    if (!SEM_NAV.includes(nome)) app.append(barraNav(nome));
     return;
   }
   const scroll = app.querySelector('.view');
@@ -43,11 +45,15 @@ function render() {
   view.style.flex = '1 1 0'; view.style.minHeight = '0';
   clear(app).append(view);
   if (!SEM_NAV.includes(nome)) {
-    app.append(h('nav', { class: 'nav', 'aria-label': 'Navegação principal' }, NAV.map(([k, t, ic]) =>
-      h('a', { href: `#/${k}`, 'aria-current': (nome === k || (nome === 'adicionar' && k === 'lista') || (!ROTAS[nome] && k === 'inicio')) ? 'page' : null }, icon(ic, 24), t))));
+    app.append(barraNav(nome));
   }
   const nv = app.querySelector('.view'); if (nv && y) nv.scrollTop = y;
   atual = location.hash;
+}
+
+function barraNav(nome) {
+  return h('nav', { class: 'nav', 'aria-label': 'Navegação principal' }, NAV.map(([k, t, ic]) =>
+    h('a', { href: `#/${k}`, 'aria-current': (nome === k || (nome === 'adicionar' && k === 'lista') || (!ROTAS[nome] && k === 'inicio')) ? 'page' : null }, icon(ic, 24), t)));
 }
 
 // Telas com formulário/overlay não podem ser redesenhadas por mudanças de estado.

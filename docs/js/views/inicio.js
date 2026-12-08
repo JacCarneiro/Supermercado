@@ -59,6 +59,9 @@ const tile = (k, v, soft) => h('div', { class: 'card tile' + (soft ? ' soft' : '
 
 // Apaga o cache do app e recarrega para pegar a versão mais nova publicada.
 async function atualizarApp() {
+  const app = document.getElementById('app');
+  app.append(h('div', { class: 'loading-full', role: 'status' },
+    h('div', { class: 'spin', 'aria-label': 'Atualizando' }), h('div', { class: 'sub' }, 'Atualizando o app…')));
   try {
     if ('serviceWorker' in navigator) {
       const regs = await navigator.serviceWorker.getRegistrations();

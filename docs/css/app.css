@@ -139,3 +139,4 @@ select.input{height:48px;font-size:15px;padding:0 10px}
 .pick-edit{flex:none;width:40px;height:44px;border-radius:12px;color:var(--muted)}
 .sec-title.btn-like{width:100%;background:transparent;border:0;cursor:pointer;text-align:left;font-family:inherit}
 .view>*{flex-shrink:0}
+.loading-full{position:absolute;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:700}
