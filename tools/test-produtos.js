@@ -98,6 +98,18 @@ const espera = async (cond, ms = 8000) => { const t = Date.now(); while (Date.no
   await p.screenshot({ path: '/tmp/claude-0/s/576377077584/scratchpad/prod-lista.png' });
   await p.goto(U + '#/produtos'); await p.waitForSelector('.pick-row'); await p.waitForTimeout(300);
   await p.screenshot({ path: '/tmp/claude-0/s/576377077584/scratchpad/prod-tela.png' });
+  // categorias nas configurações
+  await p.goto(U + '#/config'); await p.waitForSelector('.cat-row');
+  await p.click('text=Nova'); await p.fill('#nc', 'pet shop'); await p.click('.overlay .btn-primary');
+  await p.waitForSelector('.cat-row:has-text("Pet shop")');
+  assert(gas.call('bootstrap').data.setores.some((x) => x.nome === 'Pet shop'), 'categoria na planilha');
+  await p.click('[aria-label="Editar Pet shop"]'); await p.fill('#nc', 'Animais'); await p.click('.overlay .btn-primary');
+  await p.waitForSelector('.cat-row:has-text("Animais")');
+  await p.screenshot({ path: '/tmp/claude-0/s/576377077584/scratchpad/cfg.png' });
+  await p.click('[aria-label="Editar Animais"]'); await p.click('.btn-danger:has-text("Excluir")');
+  await p.waitForFunction(() => !document.querySelector('.cat-row')?.parentElement.textContent.includes('Animais'));
+  assert(!gas.call('bootstrap').data.setores.some((x) => x.nome === 'Animais'), 'categoria excluída');
+  assert.deepStrictEqual(errs, []);
   await b.close(); srv.close();
   console.log('produtos OK');
 })().catch((e) => { console.error(e); process.exit(1); });

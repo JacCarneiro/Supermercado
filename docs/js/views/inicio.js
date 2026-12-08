@@ -26,7 +26,7 @@ export function inicio() {
       h('button', { class: 'icon-btn', 'aria-label': escuro ? 'Mudar para o modo claro' : 'Mudar para o modo escuro', title: escuro ? 'Modo claro' : 'Modo escuro',
         onclick: () => { toggleTheme(); window.dispatchEvent(new Event('app:rerender')); } }, icon(escuro ? 'sun' : 'moon', 24)),
       h('button', { class: 'icon-btn', 'aria-label': 'Atualizar o app', title: 'Atualizar o app', onclick: atualizarApp }, icon('refresh', 24)),
-      h('a', { class: 'icon-btn', href: '#/config', 'aria-label': 'Conexão' }, icon('gear', 24)),
+      h('a', { class: 'icon-btn', href: '#/config', 'aria-label': 'Configurações' }, icon('gear', 24)),
       ),
 
     h('div', { class: 'hero' },

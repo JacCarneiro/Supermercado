@@ -108,6 +108,74 @@ var Catalogo = (function () {
     return resposta_();
   }
 
-  return { atualizarProduto: atualizarProduto, excluirProduto: excluirProduto, criarProduto: criarProduto, setores: setores, produtos: produtos, acharProduto: acharProduto, setorDoProduto: setorDoProduto,
+  // ---------- Categorias (setores do mercado) ----------
+  function respostaSetores_() { return { setores: setores(), produtos: produtos(), atual: Listas.atual() }; }
+
+  function setorPorNome_(nome, ignoraId) {
+    var n = Util.norm(nome);
+    return SheetDB.all(SHEETS.SETORES).filter(function (s) { return Util.norm(s.nome) === n && s.id !== ignoraId; })[0] || null;
+  }
+
+  /** Cria uma categoria (vai para o fim). payload: { nome } */
+  function criarSetor(p) {
+    var nome = String(p.nome || '').trim();
+    if (!nome) throw new Error('Informe o nome da categoria');
+    if (setorPorNome_(nome)) throw new Error('Essa categoria já existe');
+    nome = nome.charAt(0).toUpperCase() + nome.slice(1);
+    var max = 0;
+    SheetDB.all(SHEETS.SETORES).forEach(function (s) { max = Math.max(max, Number(s.ordem_padrao) || 0); });
+    var s = SheetDB.insert(SHEETS.SETORES, { nome: nome, ordem_padrao: max + 1 });
+    SheetDB.insert(SHEETS.CATEGORIAS, { nome: nome, setor_id: s.id });
+    return respostaSetores_();
+  }
+
+  /** Renomeia. payload: { id, nome } */
+  function renomearSetor(p) {
+    var s = SheetDB.get(SHEETS.SETORES, p.id);
+    if (!s) throw new Error('Categoria não encontrada');
+    var nome = String(p.nome || '').trim();
+    if (!nome) throw new Error('Informe o nome da categoria');
+    if (setorPorNome_(nome, s.id)) throw new Error('Já existe outra categoria com esse nome');
+    nome = nome.charAt(0).toUpperCase() + nome.slice(1);
+    SheetDB.update(SHEETS.SETORES, s.id, { nome: nome });
+    var cat = categoriaDoSetor(s.id);
+    if (cat) SheetDB.update(SHEETS.CATEGORIAS, cat.id, { nome: nome });
+    return respostaSetores_();
+  }
+
+  /** Exclui; produtos e itens abertos vão para "Outros". "Outros" não pode ser excluída. payload: { id } */
+  function excluirSetor(p) {
+    var s = SheetDB.get(SHEETS.SETORES, p.id);
+    if (!s) return respostaSetores_();
+    if (s.nome === 'Outros') throw new Error('A categoria "Outros" não pode ser excluída');
+    var outrosId = setoresOutros_();
+    var outraCat = categoriaDoSetor(outrosId);
+    var cat = categoriaDoSetor(s.id);
+    if (cat) {
+      SheetDB.where(SHEETS.PRODUTOS, function (x) { return x.categoria_id === cat.id; })
+        .forEach(function (x) { SheetDB.update(SHEETS.PRODUTOS, x.id, { categoria_id: outraCat ? outraCat.id : '' }); });
+    }
+    var abertas = abertasIds_();
+    SheetDB.where(SHEETS.ITENS, function (i) { return i.setor_id === s.id && abertas.indexOf(i.lista_id) >= 0; })
+      .forEach(function (i) { SheetDB.update(SHEETS.ITENS, i.id, { setor_id: outrosId, atualizado_em: nowIso_() }); });
+    SheetDB.removeWhere(SHEETS.ROTAS, function (r) { return r.setor_id === s.id; });
+    if (cat) SheetDB.remove(SHEETS.CATEGORIAS, cat.id);
+    SheetDB.remove(SHEETS.SETORES, s.id);
+    return respostaSetores_();
+  }
+
+  /** Sobe/desce uma categoria na ordem padrão. payload: { id, dir: -1|1 } */
+  function moverSetor(p) {
+    var lista = setores(), i = -1;
+    lista.forEach(function (s, k) { if (s.id === p.id) i = k; });
+    var j = i + (Number(p.dir) < 0 ? -1 : 1);
+    if (i < 0 || j < 0 || j >= lista.length) return respostaSetores_();
+    var t = lista[i]; lista[i] = lista[j]; lista[j] = t;
+    lista.forEach(function (s, k) { if (Number(s.ordem_padrao) !== k + 1) SheetDB.update(SHEETS.SETORES, s.id, { ordem_padrao: k + 1 }); });
+    return respostaSetores_();
+  }
+
+  return { criarSetor: criarSetor, renomearSetor: renomearSetor, excluirSetor: excluirSetor, moverSetor: moverSetor,
+           atualizarProduto: atualizarProduto, excluirProduto: excluirProduto, criarProduto: criarProduto, setores: setores, produtos: produtos, acharProduto: acharProduto, setorDoProduto: setorDoProduto,
            obterOuCriarProduto: obterOuCriarProduto, categoriaDoSetor: categoriaDoSetor };
 })();

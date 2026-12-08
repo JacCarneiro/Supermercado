@@ -61,6 +61,17 @@ async function catalogo(acao, payload) {
   state.produtos = r.produtos; state.atual = r.atual; persist(); notify();
   return r;
 }
+/** Categorias (setores): criar, renomear, mover e excluir. */
+async function setoresAcao(acao, payload) {
+  if (await flush()) throw new NetworkError('Sem conexão: aguarde sincronizar os itens antes de alterar categorias.');
+  const r = await call(acao, payload);
+  state.setores = r.setores; state.produtos = r.produtos; state.atual = r.atual; persist(); notify();
+  return r;
+}
+export const addSetor = (nome) => setoresAcao('setor.add', { nome });
+export const renameSetor = (id, nome) => setoresAcao('setor.rename', { id, nome });
+export const moveSetor = (id, dir) => setoresAcao('setor.move', { id, dir });
+export const removeSetor = (id) => setoresAcao('setor.remove', { id });
 export const updateProduto = (p) => catalogo('produto.update', p);
 export const removeProduto = (id) => catalogo('produto.remove', { id });
 

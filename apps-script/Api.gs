@@ -51,6 +51,10 @@ function despachar_(action, p) {
     case 'ping': return { pong: true };
     case 'bootstrap': return bootstrap_();
 
+    case 'setor.add': return Catalogo.criarSetor(p);
+    case 'setor.rename': return Catalogo.renomearSetor(p);
+    case 'setor.remove': return Catalogo.excluirSetor(p);
+    case 'setor.move': return Catalogo.moverSetor(p);
     case 'produto.add': return Catalogo.criarProduto(p);
     case 'produto.update': return Catalogo.atualizarProduto(p);
     case 'produto.remove': return Catalogo.excluirProduto(p);

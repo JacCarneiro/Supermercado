@@ -140,3 +140,8 @@ select.input{height:48px;font-size:15px;padding:0 10px}
 .sec-title.btn-like{width:100%;background:transparent;border:0;cursor:pointer;text-align:left;font-family:inherit}
 .view>*{flex-shrink:0}
 .loading-full{position:absolute;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:700}
+.cat-list{display:flex;flex-direction:column;gap:8px}
+.cat-row{display:flex;align-items:center;gap:2px;background:var(--surface);border:1.5px solid var(--line2);border-radius:14px;padding:6px 6px 6px 14px}
+.cat-row .nm{font-weight:700}
+.cat-row .icon-btn{width:40px;height:44px}
+.cat-row .icon-btn:disabled{opacity:.3}
