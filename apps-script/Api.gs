@@ -52,6 +52,8 @@ function despachar_(action, p) {
     case 'bootstrap': return bootstrap_();
 
     case 'produto.add': return Catalogo.criarProduto(p);
+    case 'produto.update': return Catalogo.atualizarProduto(p);
+    case 'produto.remove': return Catalogo.excluirProduto(p);
 
     case 'item.add': return Listas.adicionarItem(p);
     case 'item.update': return Listas.atualizarItem(p);

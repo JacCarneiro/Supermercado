@@ -54,6 +54,16 @@ export async function addProduto({ nome, unidade, setor_id }) {
   return r.produto;
 }
 
+/** Edição/exclusão exigem a fila vazia (itens "tmp_" ainda não existem na planilha). */
+async function catalogo(acao, payload) {
+  if (await flush()) throw new NetworkError('Sem conexão: aguarde sincronizar os itens antes de alterar produtos.');
+  const r = await call(acao, payload);
+  state.produtos = r.produtos; state.atual = r.atual; persist(); notify();
+  return r;
+}
+export const updateProduto = (p) => catalogo('produto.update', p);
+export const removeProduto = (id) => catalogo('produto.remove', { id });
+
 // ---- seleção rápida pela aba Produtos: aparece na hora e sincroniza em segundo plano ----
 let tmpSeq = 0, timer = null;
 export const itemDoProduto = (pid) => state.atual.itens.find((i) => i.produto_id === pid);

@@ -12,6 +12,7 @@ const espera = async (cond, ms = 8000) => { const t = Date.now(); while (Date.no
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   const U = 'http://localhost:8098/';
+  p.on('dialog', (d) => d.accept());
   await p.goto(U);
   await p.fill('#u', U + 'api'); await p.fill('#t', 'DEV'); await p.click('text=Salvar e conectar');
   await p.waitForSelector('text=Suas compras');
@@ -68,6 +69,25 @@ const espera = async (cond, ms = 8000) => { const t = Date.now(); while (Date.no
   await p.click('.sheet button.btn-primary');
   await p.waitForSelector('text=já está cadastrado');
   await p.click('.sheet button:has-text("Cancelar")');
+  // 5c) editar: renomeia, muda setor e unidade; o item que já está na lista acompanha
+  await p.fill('input[type=search]', ''); await p.waitForTimeout(200);
+  await p.click('button[aria-label="Editar Granola caseira"]');
+  await p.fill('#np', 'granola low carb');
+  await p.click('.sheet button:has-text("Padaria")'); await p.click('.sheet button:has-text("cx")');
+  await p.click('.sheet button.btn-primary');
+  await p.waitForSelector('text=Produto atualizado');
+  const gr = () => gas.call('bootstrap').data.produtos.find((x) => x.nome === 'Granola low carb');
+  assert(gr(), 'renomeado no catálogo'); assert.strictEqual(gr().unidade_padrao, 'cx');
+  assert(servidor().some((i) => i.nome === 'Granola low carb'), 'item da lista renomeado');
+  assert(await p.locator('.pick-row .nm', { hasText: 'Granola low carb' }).count(), 'aparece na tela');
+  // 5d) editar com nome de outro produto é recusado
+  await p.click('button[aria-label="Editar Granola low carb"]'); await p.fill('#np', 'arroz');
+  await p.click('.sheet button.btn-primary'); await p.waitForSelector('text=Já existe outro produto');
+  await p.click('.sheet button.btn-danger'); // excluir (confirmação aceita)
+  await p.waitForSelector('text=Produto excluído');
+  assert(!gas.call('bootstrap').data.produtos.some((x) => x.nome === 'Granola low carb'), 'excluído do catálogo');
+  assert(!servidor().some((i) => i.nome === 'Granola low carb'), 'saiu da lista');
+  assert.strictEqual(await p.locator('.pick-row .nm', { hasText: 'Granola low carb' }).count(), 0, 'sumiu da tela');
   // 6) a Lista mostra tudo, sem ids temporários
   await p.waitForTimeout(2500);
   await p.goto(U + '#/lista'); await p.waitForSelector('.check-row');

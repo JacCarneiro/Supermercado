@@ -1,39 +1,59 @@
 import { h, icon, norm, clear, fmtQtd } from '../util.js';
-import { state, subscribe, setorNome, itemDoProduto, toggleProduto, mudarQtd, addProduto } from '../store.js';
+import { state, subscribe, setorNome, itemDoProduto, toggleProduto, mudarQtd, addProduto, updateProduto, removeProduto } from '../store.js';
 import { sheet, toast, guarded } from '../ui.js';
 
 const fechados = new Set();
 const UNIDADES = ['un', 'kg', 'g', 'L', 'pct', 'cx'];
 
-/** Folha para cadastrar um produto novo no catálogo (opcionalmente já colocando na lista). */
-function novoProduto(nomeInicial, aoSalvar) {
+/**
+ * Folha de produto: cadastro (produto = null) ou edição/exclusão (produto existente).
+ * Na edição, o setor/nome novos valem também para o item que já está na lista aberta.
+ */
+function formProduto(produto, nomeInicial, aoSalvar) {
   sheet((close) => {
-    const nome = h('input', { class: 'input', id: 'np', type: 'text', autocomplete: 'off', placeholder: 'Ex.: Açúcar demerara', value: nomeInicial || '', style: { borderColor: 'var(--green)' } });
+    const editando = !!produto;
+    const nome = h('input', { class: 'input', id: 'np', type: 'text', autocomplete: 'off', placeholder: 'Ex.: Açúcar demerara', value: editando ? produto.nome : (nomeInicial || ''), style: { borderColor: 'var(--green)' } });
     const outros = state.setores.find((x) => x.nome === 'Outros') || state.setores[0];
-    let un = 'un', sid = outros ? outros.id : null, naLista = true;
+    let un = editando ? (produto.unidade_padrao || 'un') : 'un';
+    let sid = editando ? (produto.setor_id || (outros && outros.id)) : (outros ? outros.id : null);
+    let naLista = true;
     const un$ = h('div', { class: 'chips' }), s$ = h('div', { class: 'chips' }), l$ = h('div', { class: 'chips' });
     const chips = () => {
       clear(un$).append(...UNIDADES.map((u) => h('button', { class: 'chip', 'aria-pressed': String(u === un), onclick: () => { un = u; chips(); } }, u)));
       clear(s$).append(...state.setores.map((x) => h('button', { class: 'chip', 'aria-pressed': String(x.id === sid), onclick: () => { sid = x.id; chips(); } }, x.nome)));
-      clear(l$).append(h('button', { class: 'chip', 'aria-pressed': String(naLista), onclick: () => { naLista = !naLista; chips(); } }, naLista ? '✓ Já adicionar à lista de compras' : 'Só cadastrar (não adicionar à lista)'));
+      clear(l$);
+      if (!editando) l$.append(h('button', { class: 'chip', 'aria-pressed': String(naLista), onclick: () => { naLista = !naLista; chips(); } }, naLista ? '✓ Já adicionar à lista de compras' : 'Só cadastrar (não adicionar à lista)'));
     };
     chips();
-    const ok = h('button', { class: 'btn btn-primary', style: { flex: 1.4 }, onclick: () => guarded(ok, async () => {
+    const valida = () => {
       const n = nome.value.trim();
       if (!n) { nome.focus(); throw new Error('Informe o nome do produto'); }
-      if (state.produtos.some((x) => norm(x.nome) === norm(n))) throw new Error('Esse produto já está cadastrado');
-      const novo = await addProduto({ nome: n, unidade: un, setor_id: sid });
-      close();
-      if (naLista) toggleProduto(novo);
-      toast(`✓ ${novo.nome} cadastrado${naLista ? ' e adicionado à lista' : ''}`);
+      if (state.produtos.some((x) => norm(x.nome) === norm(n) && (!editando || x.id !== produto.id))) throw new Error(editando ? 'Já existe outro produto com esse nome' : 'Esse produto já está cadastrado');
+      return n;
+    };
+    const ok = h('button', { class: 'btn btn-primary', style: { flex: 1.4 }, onclick: () => guarded(ok, async () => {
+      const n = valida();
+      if (editando) {
+        await updateProduto({ id: produto.id, nome: n, unidade: un, setor_id: sid });
+        close(); toast('✓ Produto atualizado');
+      } else {
+        const novo = await addProduto({ nome: n, unidade: un, setor_id: sid });
+        close();
+        if (naLista) toggleProduto(novo);
+        toast(`✓ ${novo.nome} cadastrado${naLista ? ' e adicionado à lista' : ''}`);
+      }
       aoSalvar();
-    }) }, 'Cadastrar');
-    return [h('h2', null, 'Novo produto'),
+    }) }, editando ? 'Salvar' : 'Cadastrar');
+    const del = editando ? h('button', { class: 'btn btn-danger', style: { flex: 1 }, onclick: () => guarded(del, async () => {
+      if (!confirm(`Excluir “${produto.nome}”? Ele sai do catálogo e da lista de compras atual. O histórico de preços é mantido.`)) return;
+      await removeProduto(produto.id); close(); toast('Produto excluído'); aoSalvar();
+    }) }, 'Excluir') : h('button', { class: 'btn btn-outline', style: { flex: 1 }, onclick: close }, 'Cancelar');
+    return [h('h2', null, editando ? 'Editar produto' : 'Novo produto'),
       h('div', { class: 'field' }, h('label', { for: 'np' }, 'Nome'), nome),
-      h('div', null, h('div', { class: 'label' }, 'Unidade'), un$),
+      h('div', null, h('div', { class: 'label' }, 'Unidade padrão'), un$),
       h('div', null, h('div', { class: 'label' }, 'Setor'), s$),
       l$,
-      h('div', { class: 'row' }, h('button', { class: 'btn btn-outline', style: { flex: 1 }, onclick: close }, 'Cancelar'), ok)];
+      h('div', { class: 'row' }, del, ok)];
   });
 }
 
@@ -45,7 +65,8 @@ export function produtos() {
   const foot$ = h('div');
 
   const busca = h('input', { type: 'search', placeholder: 'Buscar produto', 'aria-label': 'Buscar produto', oninput: (e) => { q = e.target.value; draw(); } });
-  const abrirNovo = (nome) => novoProduto(nome, () => { q = ''; busca.value = ''; draw(); });
+  const abrirNovo = (nome) => formProduto(null, nome, () => { q = ''; busca.value = ''; draw(); });
+  const abrirEdicao = (p) => formProduto(p, '', () => draw());
 
   function draw() {
     const noLista = state.atual.itens.length;
@@ -73,12 +94,14 @@ export function produtos() {
       if (!aberto) return;
       arr.forEach((p) => {
         const it = itemDoProduto(p.id);
-        lista$.append(h('button', { class: 'check-row pick-row', 'aria-pressed': String(!!it), onclick: () => {
-          if (it && it.comprado && !confirm(`${p.nome} já está marcado como comprado. Tirar da lista?`)) return;
-          toggleProduto(p); } },
-          h('span', { class: 'box' }, it ? icon('check', 22, 3.5) : null),
-          h('span', { class: 'nm' }, p.nome),
-          it ? null : h('span', { class: 'un' }, p.unidade_padrao || 'un')));
+        lista$.append(h('div', { class: 'row', style: { gap: '6px' } },
+          h('button', { class: 'check-row pick-row', style: { flex: 1, minWidth: 0 }, 'aria-pressed': String(!!it), onclick: () => {
+            if (it && it.comprado && !confirm(`${p.nome} já está marcado como comprado. Tirar da lista?`)) return;
+            toggleProduto(p); } },
+            h('span', { class: 'box' }, it ? icon('check', 22, 3.5) : null),
+            h('span', { class: 'nm' }, p.nome),
+            it ? null : h('span', { class: 'un' }, p.unidade_padrao || 'un')),
+          h('button', { class: 'icon-btn', style: { flex: 'none', color: 'var(--muted)' }, 'aria-label': `Editar ${p.nome}`, onclick: () => abrirEdicao(p) }, icon('edit', 22))));
         if (it) lista$.append(h('div', { class: 'qty-strip' }, 'Quantidade',
           h('button', { 'aria-label': `Diminuir ${p.nome}`, onclick: () => mudarQtd(it, -1) }, '−'),
           h('span', { class: 'v' }, fmtQtd(it.qtd, it.unidade)),
