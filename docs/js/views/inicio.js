@@ -25,6 +25,7 @@ export function inicio() {
       h('div', { class: 'grow' }, h('div', { class: 'sub', style: { fontWeight: 500 } }, hoje()), h('h1', { class: 'title' }, 'Suas compras')),
       h('button', { class: 'icon-btn', 'aria-label': escuro ? 'Mudar para o modo claro' : 'Mudar para o modo escuro', title: escuro ? 'Modo claro' : 'Modo escuro',
         onclick: () => { toggleTheme(); window.dispatchEvent(new Event('app:rerender')); } }, icon(escuro ? 'sun' : 'moon', 24)),
+      h('button', { class: 'icon-btn', 'aria-label': 'Atualizar o app', title: 'Atualizar o app', onclick: atualizarApp }, icon('refresh', 24)),
       h('a', { class: 'icon-btn', href: '#/config', 'aria-label': 'Conexão' }, icon('gear', 24)),
       ),
 
@@ -55,3 +56,18 @@ export function inicio() {
     h('a', { class: 'fab', href: '#/adicionar' }, icon('plus', 24, 2.5), 'Adicionar item'));
 }
 const tile = (k, v, soft) => h('div', { class: 'card tile' + (soft ? ' soft' : '') }, h('div', { class: 'k' }, k), h('div', { class: 'v' }, v));
+
+// Apaga o cache do app e recarrega para pegar a versão mais nova publicada.
+async function atualizarApp() {
+  try {
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.unregister()));
+    }
+    if (window.caches) {
+      const ks = await caches.keys();
+      await Promise.all(ks.map((k) => caches.delete(k)));
+    }
+  } catch (e) { /* segue para o reload */ }
+  location.reload();
+}
