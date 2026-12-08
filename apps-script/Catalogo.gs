@@ -44,6 +44,16 @@ var Catalogo = (function () {
     return o ? o.id : null;
   }
 
-  return { setores: setores, produtos: produtos, acharProduto: acharProduto, setorDoProduto: setorDoProduto,
+  /** Cadastra um produto no catálogo (sem colocá-lo em nenhuma lista). payload: { nome, unidade?, setor_id? } */
+  function criarProduto(p) {
+    var nome = String(p.nome || '').trim();
+    if (!nome) throw new Error('Informe o nome do produto');
+    if (acharProduto(nome)) throw new Error('Esse produto já está cadastrado');
+    nome = nome.charAt(0).toUpperCase() + nome.slice(1);
+    var prod = obterOuCriarProduto(nome, p.setor_id, p.unidade || 'un');
+    return { produto: produtos().filter(function (x) { return x.id === prod.id; })[0], produtos: produtos() };
+  }
+
+  return { criarProduto: criarProduto, setores: setores, produtos: produtos, acharProduto: acharProduto, setorDoProduto: setorDoProduto,
            obterOuCriarProduto: obterOuCriarProduto, categoriaDoSetor: categoriaDoSetor };
 })();

@@ -80,4 +80,13 @@ assert.strictEqual(g.sandbox.SheetDB.all(g.sandbox.SHEETS.HISTORICO).length, 3);
 const d2 = ok('item.add', { nome: 'Leite integral', qtd: 6, unidade: 'L' });
 assert.strictEqual(d2.itens.find((i) => i.nome === 'Leite integral').preco_estimado, 5.6);
 assert.strictEqual(ok('dashboard').compras_mes >= 1, true);
+// cadastro de produto no catálogo
+const np = ok('produto.add', { nome: 'açúcar demerara', unidade: 'kg', setor_id: setor('Mercearia/Cereais') });
+assert.strictEqual(np.produto.nome, 'Açúcar demerara');
+assert.strictEqual(np.produto.setor_id, setor('Mercearia/Cereais'));
+assert.strictEqual(np.produto.unidade_padrao, 'kg');
+assert(np.produtos.some((x) => x.id === np.produto.id));
+assert.strictEqual(g.call('produto.add', { nome: 'ACUCAR DEMERARA' }).ok, false, 'duplicado recusado (ignora acento/maiúscula)');
+assert.strictEqual(g.call('produto.add', { nome: '  ' }).ok, false);
+assert.strictEqual(ok('produto.add', { nome: 'Pilha' }).produto.setor_id, setor('Outros'), 'sem setor vai para Outros');
 console.log('backend OK — token:', token.slice(0, 6) + '…');

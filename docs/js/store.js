@@ -47,6 +47,13 @@ const semTmp = (id) => { if (String(id).startsWith('tmp_')) throw new Error('Agu
 export const updateItem = (p) => { semTmp(p.id); return aplicaLista(call('item.update', p)); };
 export const removeItem = (id) => { semTmp(id); return aplicaLista(call('item.remove', { id })); };
 
+/** Cadastra um produto novo no catálogo (planilha) e atualiza a lista local de produtos. */
+export async function addProduto({ nome, unidade, setor_id }) {
+  const r = await call('produto.add', { nome, unidade, setor_id });
+  state.produtos = r.produtos; persist(); notify();
+  return r.produto;
+}
+
 // ---- seleção rápida pela aba Produtos: aparece na hora e sincroniza em segundo plano ----
 let tmpSeq = 0, timer = null;
 export const itemDoProduto = (pid) => state.atual.itens.find((i) => i.produto_id === pid);

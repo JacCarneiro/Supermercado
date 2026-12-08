@@ -51,6 +51,8 @@ function despachar_(action, p) {
     case 'ping': return { pong: true };
     case 'bootstrap': return bootstrap_();
 
+    case 'produto.add': return Catalogo.criarProduto(p);
+
     case 'item.add': return Listas.adicionarItem(p);
     case 'item.update': return Listas.atualizarItem(p);
     case 'item.marcar': return Listas.marcar(p);

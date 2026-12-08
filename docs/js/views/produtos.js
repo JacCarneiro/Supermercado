@@ -1,7 +1,41 @@
 import { h, icon, norm, clear, fmtQtd } from '../util.js';
-import { state, subscribe, setorNome, itemDoProduto, toggleProduto, mudarQtd } from '../store.js';
+import { state, subscribe, setorNome, itemDoProduto, toggleProduto, mudarQtd, addProduto } from '../store.js';
+import { sheet, toast, guarded } from '../ui.js';
 
 const fechados = new Set();
+const UNIDADES = ['un', 'kg', 'g', 'L', 'pct', 'cx'];
+
+/** Folha para cadastrar um produto novo no catálogo (opcionalmente já colocando na lista). */
+function novoProduto(nomeInicial, aoSalvar) {
+  sheet((close) => {
+    const nome = h('input', { class: 'input', id: 'np', type: 'text', autocomplete: 'off', placeholder: 'Ex.: Açúcar demerara', value: nomeInicial || '', style: { borderColor: 'var(--green)' } });
+    const outros = state.setores.find((x) => x.nome === 'Outros') || state.setores[0];
+    let un = 'un', sid = outros ? outros.id : null, naLista = true;
+    const un$ = h('div', { class: 'chips' }), s$ = h('div', { class: 'chips' }), l$ = h('div', { class: 'chips' });
+    const chips = () => {
+      clear(un$).append(...UNIDADES.map((u) => h('button', { class: 'chip', 'aria-pressed': String(u === un), onclick: () => { un = u; chips(); } }, u)));
+      clear(s$).append(...state.setores.map((x) => h('button', { class: 'chip', 'aria-pressed': String(x.id === sid), onclick: () => { sid = x.id; chips(); } }, x.nome)));
+      clear(l$).append(h('button', { class: 'chip', 'aria-pressed': String(naLista), onclick: () => { naLista = !naLista; chips(); } }, naLista ? '✓ Já adicionar à lista de compras' : 'Só cadastrar (não adicionar à lista)'));
+    };
+    chips();
+    const ok = h('button', { class: 'btn btn-primary', style: { flex: 1.4 }, onclick: () => guarded(ok, async () => {
+      const n = nome.value.trim();
+      if (!n) { nome.focus(); throw new Error('Informe o nome do produto'); }
+      if (state.produtos.some((x) => norm(x.nome) === norm(n))) throw new Error('Esse produto já está cadastrado');
+      const novo = await addProduto({ nome: n, unidade: un, setor_id: sid });
+      close();
+      if (naLista) toggleProduto(novo);
+      toast(`✓ ${novo.nome} cadastrado${naLista ? ' e adicionado à lista' : ''}`);
+      aoSalvar();
+    }) }, 'Cadastrar');
+    return [h('h2', null, 'Novo produto'),
+      h('div', { class: 'field' }, h('label', { for: 'np' }, 'Nome'), nome),
+      h('div', null, h('div', { class: 'label' }, 'Unidade'), un$),
+      h('div', null, h('div', { class: 'label' }, 'Setor'), s$),
+      l$,
+      h('div', { class: 'row' }, h('button', { class: 'btn btn-outline', style: { flex: 1 }, onclick: close }, 'Cancelar'), ok)];
+  });
+}
 
 /** Catálogo de produtos cadastrados: tocar adiciona (ou tira) da lista de compras. */
 export function produtos() {
@@ -9,6 +43,9 @@ export function produtos() {
   const sub$ = h('div', { class: 'sub' });
   const lista$ = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } });
   const foot$ = h('div');
+
+  const busca = h('input', { type: 'search', placeholder: 'Buscar produto', 'aria-label': 'Buscar produto', oninput: (e) => { q = e.target.value; draw(); } });
+  const abrirNovo = (nome) => novoProduto(nome, () => { q = ''; busca.value = ''; draw(); });
 
   function draw() {
     const noLista = state.atual.itens.length;
@@ -22,7 +59,8 @@ export function produtos() {
       if (!grupos.has(k)) grupos.set(k, []);
       grupos.get(k).push(p);
     });
-    if (!grupos.size) lista$.append(h('div', { class: 'empty' }, q ? 'Nenhum produto encontrado.' : 'Nenhum produto cadastrado ainda.'));
+    if (!grupos.size) lista$.append(h('div', { class: 'empty' }, q ? 'Nenhum produto encontrado.' : 'Nenhum produto cadastrado ainda.',
+      h('div', { style: { marginTop: '12px' } }, h('button', { class: 'btn btn-primary', style: { margin: '0 auto' }, onclick: () => abrirNovo(q) }, q ? `Cadastrar “${q}”` : 'Novo produto'))));
     const ordem = [...grupos.keys()].sort((a, b) => (rota.indexOf(a) < 0 ? 99 : rota.indexOf(a)) - (rota.indexOf(b) < 0 ? 99 : rota.indexOf(b)));
     ordem.forEach((sid) => {
       const arr = grupos.get(sid).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
@@ -55,9 +93,10 @@ export function produtos() {
 
   const root = h('div', { style: { display: 'flex', flexDirection: 'column', height: '100%' } },
     h('div', { class: 'view', style: { gap: '12px' } },
-      h('div', null, h('h1', { class: 'title' }, 'Produtos'), sub$),
+      h('div', { class: 'row' }, h('div', { class: 'grow' }, h('h1', { class: 'title' }, 'Produtos'), sub$),
+        h('button', { class: 'btn btn-primary', style: { minHeight: '48px', borderRadius: '24px', padding: '0 16px', fontSize: '15px', whiteSpace: 'nowrap' }, onclick: () => abrirNovo(q) }, icon('plus', 20, 2.5), 'Novo produto')),
       h('div', { class: 'sub', style: { marginTop: '-6px' } }, 'Toque no que precisa comprar: ele vai direto para a lista.'),
-      h('label', { class: 'search' }, icon('search', 20), h('input', { type: 'search', placeholder: 'Buscar produto', 'aria-label': 'Buscar produto', oninput: (e) => { q = e.target.value; draw(); } })),
+      h('label', { class: 'search' }, icon('search', 20), busca),
       lista$),
     foot$);
   draw();

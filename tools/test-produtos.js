@@ -46,6 +46,28 @@ const espera = async (cond, ms = 8000) => { const t = Date.now(); while (Date.no
   await p.fill('input[type=search]', 'feij'); await linha('Feijão carioca').click();
   assert.strictEqual(await p.inputValue('input[type=search]'), 'feij', 'busca preservada');
   await espera(() => servidor().some((i) => i.nome === 'Feijão carioca'));
+  // 5b) cadastrar produto novo (com e sem adicionar à lista)
+  await p.fill('input[type=search]', 'granola');
+  await p.click('text=Cadastrar “granola”');
+  await p.fill('#np', 'granola caseira');
+  await p.click('.sheet button:has-text("pct")'); await p.click('.sheet button:has-text("Mercearia/Cereais")');
+  await p.click('.sheet button.btn-primary');
+  await p.waitForSelector('text=Granola caseira cadastrado');
+  await espera(() => servidor().some((i) => i.nome === 'Granola caseira' && i.unidade === 'pct'));
+  assert(gas.call('bootstrap').data.produtos.some((x) => x.nome === 'Granola caseira'), 'no catálogo');
+  assert.strictEqual(await p.inputValue('input[type=search]'), '', 'busca limpa após cadastrar');
+  await p.click('button:has-text("Novo produto")'); await p.fill('#np', 'Pilha AA');
+  await p.click('.sheet button:has-text("Já adicionar")'); // desliga "adicionar à lista"
+  assert(await p.locator('.sheet button:has-text("Só cadastrar")').count(), 'alternou para só cadastrar');
+  await p.click('.sheet button.btn-primary');
+  await p.waitForSelector('text=Pilha AA cadastrado');
+  await p.waitForTimeout(2000);
+  assert(gas.call('bootstrap').data.produtos.some((x) => x.nome === 'Pilha AA'), 'Pilha no catálogo');
+  assert(!servidor().some((i) => i.nome === 'Pilha AA'), 'Pilha fora da lista');
+  await p.click('button:has-text("Novo produto")'); await p.fill('#np', 'arroz');
+  await p.click('.sheet button.btn-primary');
+  await p.waitForSelector('text=já está cadastrado');
+  await p.click('.sheet button:has-text("Cancelar")');
   // 6) a Lista mostra tudo, sem ids temporários
   await p.waitForTimeout(2500);
   await p.goto(U + '#/lista'); await p.waitForSelector('.check-row');
